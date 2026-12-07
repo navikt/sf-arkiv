@@ -38,7 +38,7 @@ repositories {
 dependencies {
     implementation "no.nav.security:token-validation-core:5.0.30" //Major version 5 issue using webproxy
     implementation "net.minidev:json-smart:2.6.1" //Transient dependency to token-validation
-    implementation "com.nimbusds:nimbus-jose-jwt:10.10" //Transient dependency to token-validation
+    implementation "com.nimbusds:nimbus-jose-jwt:10.11" //Transient dependency to token-validation
 
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
 
