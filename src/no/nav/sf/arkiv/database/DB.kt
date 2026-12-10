@@ -166,7 +166,6 @@ object DB {
             query.andWhere { Arkiv.konfidentiellt eq false }
 
             val resultRow = query.toList()
-            File("/tmp/queryListHenteArchivev4").writeText(resultRow.toString())
             result =
                 resultRow.map {
                     HenteResponse(

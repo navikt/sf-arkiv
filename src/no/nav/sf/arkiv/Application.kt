@@ -94,8 +94,9 @@ class Application(
                         }.toString(),
                 )
             },
-            "/internal/files" bind Method.GET to filesHandler(File("/tmp/files")),
-            "/internal/files/{path:.*}" bind Method.GET to filesHandler(File("/tmp/files")),
+            // TODO Can be used for live debug but need stronger authentication:
+//            "/internal/files" bind Method.GET to filesHandler(File("/tmp/files")),
+//            "/internal/files/{path:.*}" bind Method.GET to filesHandler(File("/tmp/files")),
             "/authping" bind Method.GET to { r ->
                 Response(Status.OK).body("Auth: ${tokenValidator.firstValidToken(r) != null}")
             },
@@ -108,10 +109,6 @@ class Application(
                     val firstValidToken = tokenValidator.firstValidToken(r)
                     if (devBypass || firstValidToken != null) {
                         log.info { "Authorized call to Arkiv" }
-                        arkivItems.firstOrNull()?.let {
-                            val postfix = it.opprettetAv.ifBlank { "blank" }
-                            File("/tmp/files/latestRequest-$postfix").writeText(r.toMessage())
-                        }
 
                         if (arkivItems.any { !it.hasValidDokumentDato() }) {
                             Response(
@@ -122,9 +119,6 @@ class Application(
                                 Metrics.arkivItem.labels(it.opprettetAv, it.kilde, it.tema, it.konfidentiellt.toString()).inc()
                             }
                             val result = addArchive(arkivItems)
-                            result.firstOrNull()?.let {
-                                File("/tmp/files/exampleResponseEntity").writeText("First of ${result.size}" + it.toString())
-                            }
                             Metrics.insertedEntries.inc(result.size.toDouble())
                             Response(Status.CREATED).body(gson.toJson(result))
                         }
@@ -155,7 +149,6 @@ class Application(
                         val responses = henteArchiveV4(henteModel)
                         log.info { "Hente successful response with ${responses.size} entries" }
                         val asJson = gson.toJson(responses)
-                        File("/tmp/files/henteresult").writeText(asJson)
                         Response(Status.OK).body(asJson)
                     }
                 } else {
@@ -304,7 +297,7 @@ fun doAddTestData() {
 fun doSearch() {
     val henteModel = HenteModel(aktoerid = "22222")
     try {
-        File("/tmp/searchresult").writeText(henteArchiveV4(henteModel).joinToString("\n"))
+        // File("/tmp/searchresult").writeText(henteArchiveV4(henteModel).joinToString("\n"))
     } catch (e: Exception) {
         log.error { "Exception at henteArchive test call at application boot " + e.message }
         throw RuntimeException("Exception at henteArchive test call at application boot " + e.message)
